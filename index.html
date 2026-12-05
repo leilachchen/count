@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>生活用品庫存</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#22201c;--sub:#7a756c;--line:#e7e2d8;--red:#c8442f;--redbg:#fbe9e5;--amb:#b7791f;--ambbg:#fbf1dc;--grn:#3f7d4e;--grnbg:#e6f1e8;--acc:#2f5d62}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;padding:env(safe-area-inset-top) 0 calc(90px + env(safe-area-inset-bottom))}
+header{padding:20px 16px 8px}
+h1{font-size:22px;margin:0 0 4px;letter-spacing:.5px}
+.meta{font-size:12px;color:var(--sub)}
+.sum{display:flex;gap:8px;padding:8px 16px}
+.sum button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 6px;text-align:center;font:inherit;color:inherit}
+.sum button.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.sum b{display:block;font-size:22px}
+.sum span{font-size:12px;color:var(--sub)}
+.sum .r b{color:var(--red)}.sum .a b{color:var(--amb)}.sum .g b{color:var(--grn)}
+#list{padding:4px 12px}
+.item{background:var(--card);border-radius:14px;padding:12px 12px 12px 14px;margin:8px 0;display:flex;align-items:center;gap:10px;border-left:5px solid var(--grn)}
+.item.low{border-left-color:var(--red)}.item.warn{border-left-color:var(--amb)}
+.info{flex:1;min-width:0}
+.name{font-size:16px;font-weight:600;line-height:1.3;word-break:break-word}
+.no{color:var(--sub);font-weight:400;font-size:13px;margin-right:4px}
+.row2{display:flex;align-items:center;gap:6px;margin-top:5px;flex-wrap:wrap}
+.pill{font-size:11px;padding:2px 8px;border-radius:99px;font-weight:600}
+.low .pill{background:var(--redbg);color:var(--red)}.warn .pill{background:var(--ambbg);color:var(--amb)}.ok .pill{background:var(--grnbg);color:var(--grn)}
+.thr{font-size:12px;color:var(--sub);background:none;border:0;padding:2px 0;font:inherit;font-size:12px;text-decoration:underline dotted}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#faf9f6;font-size:20px;color:var(--ink);line-height:1}
+.qty .n{min-width:44px;text-align:center}
+.qty .n b{font-size:20px;display:block;line-height:1.1}
+.qty .n small{font-size:11px;color:var(--sub)}
+.empty{text-align:center;color:var(--sub);padding:40px 0}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(246,244,239,.95);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;gap:8px}
+.bar button{flex:1;padding:13px;border-radius:12px;border:0;font:inherit;font-weight:600;font-size:15px}
+.pri{background:var(--acc);color:#fff}.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)!important}
+.sync{font-size:11px;color:var(--sub);text-align:center;padding:4px 0 10px}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;z-index:9}
+.sheet-bg.show{display:flex}
+.sheet{background:var(--card);width:100%;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.sheet h2{font-size:18px;margin:0 0 12px}
+.sheet label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+.sheet input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px}
+.sheet .two{display:flex;gap:10px}.sheet .two>div{flex:1}
+.hint{font-size:12px;color:var(--sub);margin-top:6px;line-height:1.5}
+.acts{display:flex;gap:8px;margin-top:18px}
+.acts button{flex:1;padding:13px;border-radius:12px;border:0;font:inherit;font-weight:600}
+.del{background:var(--redbg);color:var(--red)}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#22201c;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:10}
+.toast.show{opacity:1}
+pre.shop{white-space:pre-wrap;background:#faf9f6;border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;font-size:15px;line-height:1.7;margin:0}
+</style>
+</head>
+<body>
+<header>
+  <h1>生活用品庫存</h1>
+  <div class="meta" id="meta"></div>
+</header>
+<div class="sum" id="sum"></div>
+<div id="list"></div>
+<div class="sync" id="sync"></div>
+<div class="bar">
+  <button class="sec" id="shopBtn">購物清單</button>
+  <button class="pri" id="addBtn">＋ 新增品項</button>
+</div>
+<div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script id="state" type="application/json">{"updated":"2026-12-04","ts":1796342400000,"items":[{"id":"i19","no":19,"name":"MiYOSHi 洗衣精","unit":"瓶","qty":3,"min":1},{"id":"i18","no":18,"name":"MiYOSHi 洗手液","unit":"包","qty":3,"min":1},{"id":"i17","no":17,"name":"3M 保濕乾洗手液","unit":"瓶","qty":2,"min":0},{"id":"i16","no":16,"name":"Cetaphil潤膚霜","unit":"罐","qty":1,"min":0},{"id":"i15","no":15,"name":"CeraVe身體乳","unit":"罐","qty":2,"min":0},{"id":"i14","no":14,"name":"Oral-B 牙刷刷頭","unit":"支","qty":35,"min":4},{"id":"i13","no":13,"name":"中衛醫療口罩","unit":"盒","qty":4,"min":1},{"id":"i12","no":12,"name":"營養師輕食益生菌","unit":"包","qty":2,"min":1},{"id":"i11","no":11,"name":"棉花棒","unit":"盒","qty":1,"min":0},{"id":"i10","no":10,"name":"GATSBY造型髮雕霜","unit":"條","qty":2,"min":1},{"id":"i09","no":9,"name":"Cetaphil舒特膚極致舒敏沐浴乳","unit":"瓶","qty":1,"min":0},{"id":"i08","no":8,"name":"曼秀雷敦護手霜","unit":"條","qty":4,"min":1},{"id":"i07","no":7,"name":"Ora2牙膏","unit":"條","qty":7,"min":2},{"id":"i06","no":6,"name":"3M牙間刷","unit":"組","qty":9,"min":2},{"id":"i05","no":5,"name":"3M牙線","unit":"袋","qty":4,"min":1},{"id":"i04","no":4,"name":"我的心機洗臉巾","unit":"包","qty":3,"min":1},{"id":"i03","no":3,"name":"提提研面膜","unit":"片","qty":210,"min":30},{"id":"i02","no":2,"name":"CeraVe全效清爽修護防曬","unit":"條","qty":3,"min":1},{"id":"i01","no":1,"name":"理膚寶水B5","unit":"條","qty":7,"min":2}]}</script>
+
+<script>
+(function(){
+// Capture original source before rendering (used to republish with new state)
+var SRC = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+var LS_KEY = 'inv-state-v1';
+var embedded = JSON.parse(document.getElementById('state').textContent);
+var state = embedded;
+try{
+  var local = JSON.parse(localStorage.getItem(LS_KEY)||'null');
+  if(local && local.ts && (!embedded.ts || local.ts > embedded.ts)) state = local;
+}catch(e){}
+var filter = 'all', art = null, canPublish = false, timer = null;
+
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function status(it){ if(it.qty<=it.min) return 'low'; if(it.qty<=it.min+1 || (it.min>=10 && it.qty<=it.min*1.5)) return 'warn'; return 'ok'; }
+var LABEL={low:'該補貨',warn:'快用完',ok:'充足'};
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+
+function render(){
+  var c={low:0,warn:0,ok:0};
+  state.items.forEach(function(it){c[status(it)]++});
+  $('meta').textContent='最後更新 '+state.updated+'・共 '+state.items.length+' 項';
+  $('sum').innerHTML=
+    '<button class="r'+(filter==='low'?' on':'')+'" data-f="low"><b>'+c.low+'</b><span>該補貨</span></button>'+
+    '<button class="a'+(filter==='warn'?' on':'')+'" data-f="warn"><b>'+c.warn+'</b><span>快用完</span></button>'+
+    '<button class="g'+(filter==='ok'?' on':'')+'" data-f="ok"><b>'+c.ok+'</b><span>充足</span></button>';
+  var order={low:0,warn:1,ok:2};
+  var items=state.items.slice().filter(function(it){return filter==='all'||status(it)===filter})
+    .sort(function(a,b){return order[status(a)]-order[status(b)] || a.no-b.no});
+  if(!items.length){$('list').innerHTML='<div class="empty">'+(filter==='all'?'還沒有品項':'這一類沒有品項')+'</div>';return}
+  $('list').innerHTML=items.map(function(it){
+    var s=status(it);
+    return '<div class="item '+s+'">'+
+      '<div class="info" data-edit="'+it.id+'"><div class="name"><span class="no">'+String(it.no).padStart(2,'0')+'</span>'+esc(it.name)+'</div>'+
+      '<div class="row2"><span class="pill">'+LABEL[s]+'</span><button class="thr" data-edit="'+it.id+'">剩 '+it.min+' '+esc(it.unit)+' 以下就補</button></div></div>'+
+      '<div class="qty"><button data-d="-1" data-id="'+it.id+'">−</button><div class="n"><b>'+it.qty+'</b><small>'+esc(it.unit)+'</small></div><button data-d="1" data-id="'+it.id+'">＋</button></div>'+
+    '</div>';
+  }).join('');
+}
+
+function find(id){return state.items.filter(function(i){return i.id===id})[0]}
+
+function save(){
+  state.updated=today(); state.ts=Date.now();
+  try{localStorage.setItem(LS_KEY,JSON.stringify(state))}catch(e){}
+  render();
+  if(canPublish){
+    $('sync').textContent='儲存中…';
+    clearTimeout(timer);
+    timer=setTimeout(publish,1500);
+  }
+}
+
+function publish(){
+  var json=JSON.stringify(state).replace(/</g,'\\u003c');
+  var html=SRC.replace(/(<script id="state" type="application\/json">)[\s\S]*?(<\/script>)/, function(m,a,b){return a+json+b});
+  art.publish(html).then(function(){ $('sync').textContent='已同步到雲端'; })
+  .catch(function(e){
+    var code=(e&&(e.code||e.message))||'';
+    if(/not_granted|not_writer/.test(code)){canPublish=false;$('sync').textContent='唯讀檢視（變更只存在這支手機）';}
+    else if(/conflict/.test(code)){$('sync').textContent='已在其他裝置更新，重新載入中';}
+    else $('sync').textContent='同步失敗，已暫存在這支手機';
+  });
+}
+
+function toast(t){var el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(function(){el.classList.remove('show')},1600)}
+
+function openSheet(html){$('sheet').innerHTML=html;$('sheetBg').classList.add('show')}
+function closeSheet(){$('sheetBg').classList.remove('show')}
+
+function editSheet(it){
+  var isNew=!it;
+  it=it||{id:'i'+Date.now(),no:(state.items.reduce(function(m,i){return Math.max(m,i.no)},0)+1),name:'',unit:'個',qty:1,min:1};
+  openSheet('<h2>'+(isNew?'新增品項':'編輯品項')+'</h2>'+
+    '<label>名稱</label><input id="fName" value="'+esc(it.name)+'" placeholder="例如：洗衣精">'+
+    '<div class="two"><div><label>目前數量</label><input id="fQty" type="number" inputmode="numeric" min="0" value="'+it.qty+'"></div>'+
+    '<div><label>單位</label><input id="fUnit" value="'+esc(it.unit)+'"></div></div>'+
+    '<label>補貨點（剩幾個以下要補）</label><input id="fMin" type="number" inputmode="numeric" min="0" value="'+it.min+'">'+
+    '<div class="hint">數量 ≤ 補貨點 → <b style="color:var(--red)">該補貨</b><br>數量只比補貨點多 1 → <b style="color:var(--amb)">快用完</b></div>'+
+    '<div class="acts">'+(isNew?'':'<button class="del" id="fDel">刪除</button>')+'<button class="sec" id="fCancel">取消</button><button class="pri" id="fSave">儲存</button></div>');
+  $('fCancel').onclick=closeSheet;
+  if(!isNew) $('fDel').onclick=function(){
+    var b=$('fDel'); if(b.dataset.ok){state.items=state.items.filter(function(i){return i.id!==it.id});closeSheet();save();toast('已刪除');}
+    else{b.dataset.ok=1;b.textContent='再按一次確認';}
+  };
+  $('fSave').onclick=function(){
+    var name=$('fName').value.trim(); if(!name){$('fName').focus();return}
+    it.name=name; it.unit=$('fUnit').value.trim()||'個';
+    it.qty=Math.max(0,parseInt($('fQty').value,10)||0);
+    it.min=Math.max(0,parseInt($('fMin').value,10)||0);
+    if(isNew) state.items.push(it);
+    closeSheet(); save(); toast(isNew?'已新增':'已更新');
+  };
+}
+
+function shopSheet(){
+  var need=state.items.filter(function(i){return status(i)!=='ok'}).sort(function(a,b){return status(a)==='low'?-1:1});
+  var text=need.length?need.map(function(i){return '□ '+i.name+'（剩 '+i.qty+' '+i.unit+(status(i)==='low'?'，該補':'，快用完')+'）'}).join('\n'):'目前都很充足，不用買 👍';
+  openSheet('<h2>購物清單</h2><pre class="shop">'+esc(text)+'</pre>'+
+    '<div class="acts"><button class="sec" id="sClose">關閉</button>'+(need.length?'<button class="pri" id="sCopy">複製清單</button>':'')+'</div>');
+  $('sClose').onclick=closeSheet;
+  if(need.length) $('sCopy').onclick=function(){
+    try{navigator.clipboard.writeText('購物清單\n'+text).then(function(){toast('已複製')},function(){toast('無法複製，請長按文字選取')})}catch(e){toast('無法複製，請長按文字選取')}
+  };
+}
+
+document.addEventListener('click',function(e){
+  var t=e.target.closest('button,[data-edit]'); if(!t) return;
+  if(t.dataset.f){filter=(filter===t.dataset.f?'all':t.dataset.f);render();return}
+  if(t.dataset.d){var it=find(t.dataset.id);it.qty=Math.max(0,it.qty+parseInt(t.dataset.d,10));save();return}
+  if(t.dataset.edit){editSheet(find(t.dataset.edit));return}
+});
+$('addBtn').onclick=function(){editSheet(null)};
+$('shopBtn').onclick=shopSheet;
+$('sheetBg').addEventListener('click',function(e){if(e.target===this)closeSheet()});
+
+render();
+$('sync').textContent='變更會存在這支手機';
+if(window.claude && claude.use){
+  claude.use('artifact').then(function(a){
+    if(a){art=a;canPublish=true;$('sync').textContent='變更會自動同步到雲端';}
+  }).catch(function(){});
+}
+})();
+</script>
+</body>
+</html>
