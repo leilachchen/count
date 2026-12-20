@@ -68,12 +68,10 @@ pre.shop{white-space:pre-wrap;background:#faf9f6;border:1px solid var(--line);bo
 <div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 
-<script id="state" type="application/json">{"updated":"2026-12-04","ts":1796342400000,"items":[{"id":"i19","no":19,"name":"MiYOSHi 洗衣精","unit":"瓶","qty":3,"min":1},{"id":"i18","no":18,"name":"MiYOSHi 洗手液","unit":"包","qty":3,"min":1},{"id":"i17","no":17,"name":"3M 保濕乾洗手液","unit":"瓶","qty":2,"min":0},{"id":"i16","no":16,"name":"Cetaphil潤膚霜","unit":"罐","qty":1,"min":0},{"id":"i15","no":15,"name":"CeraVe身體乳","unit":"罐","qty":2,"min":0},{"id":"i14","no":14,"name":"Oral-B 牙刷刷頭","unit":"支","qty":35,"min":4},{"id":"i13","no":13,"name":"中衛醫療口罩","unit":"盒","qty":4,"min":1},{"id":"i12","no":12,"name":"營養師輕食益生菌","unit":"包","qty":2,"min":1},{"id":"i11","no":11,"name":"棉花棒","unit":"盒","qty":1,"min":0},{"id":"i10","no":10,"name":"GATSBY造型髮雕霜","unit":"條","qty":2,"min":1},{"id":"i09","no":9,"name":"Cetaphil舒特膚極致舒敏沐浴乳","unit":"瓶","qty":1,"min":0},{"id":"i08","no":8,"name":"曼秀雷敦護手霜","unit":"條","qty":4,"min":1},{"id":"i07","no":7,"name":"Ora2牙膏","unit":"條","qty":7,"min":2},{"id":"i06","no":6,"name":"3M牙間刷","unit":"組","qty":9,"min":2},{"id":"i05","no":5,"name":"3M牙線","unit":"袋","qty":4,"min":1},{"id":"i04","no":4,"name":"我的心機洗臉巾","unit":"包","qty":3,"min":1},{"id":"i03","no":3,"name":"提提研面膜","unit":"片","qty":210,"min":30},{"id":"i02","no":2,"name":"CeraVe全效清爽修護防曬","unit":"條","qty":3,"min":1},{"id":"i01","no":1,"name":"理膚寶水B5","unit":"條","qty":7,"min":2}]}</script>
+<script id="state" type="application/json">{"updated":"2026-12-20","ts":1797758300000,"items":[{"id":"i20","no":20,"name":"QV 溫和護髮素","unit":"罐","qty":3,"min":0},{"id":"i19","no":19,"name":"MiYOSHi 洗衣精","unit":"瓶","qty":3,"min":1},{"id":"i18","no":18,"name":"MiYOSHi 洗手液","unit":"包","qty":2,"min":1},{"id":"i17","no":17,"name":"3M 保濕乾洗手液","unit":"瓶","qty":2,"min":0},{"id":"i16","no":16,"name":"Cetaphil舒特膚潤膚霜","unit":"罐","qty":0,"min":0},{"id":"i15","no":15,"name":"CeraVe適樂膚身體乳","unit":"罐","qty":2,"min":0},{"id":"i14","no":14,"name":"Oral-B 牙刷刷頭","unit":"支","qty":35,"min":4},{"id":"i13","no":13,"name":"中衛醫療口罩","unit":"盒","qty":4,"min":1},{"id":"i12","no":12,"name":"營養師輕食益生菌","unit":"包","qty":2,"min":1},{"id":"i11","no":11,"name":"棉花棒","unit":"盒","qty":1,"min":0},{"id":"i10","no":10,"name":"GATSBY造型髮雕霜","unit":"條","qty":2,"min":1},{"id":"i09","no":9,"name":"Cetaphil舒特膚極致舒敏沐浴乳","unit":"瓶","qty":1,"min":0},{"id":"i08","no":8,"name":"曼秀雷敦護手霜","unit":"條","qty":4,"min":1},{"id":"i07","no":7,"name":"Ora2牙膏","unit":"條","qty":6,"min":2},{"id":"i06","no":6,"name":"3M牙間刷","unit":"組","qty":8,"min":2},{"id":"i05","no":5,"name":"3M牙線","unit":"袋","qty":4,"min":1},{"id":"i04","no":4,"name":"我的心機洗臉巾","unit":"包","qty":3,"min":1},{"id":"i03","no":3,"name":"提提研面膜","unit":"片","qty":210,"min":30},{"id":"i02","no":2,"name":"CeraVe適樂膚全效清爽修護防曬","unit":"條","qty":3,"min":1},{"id":"i01","no":1,"name":"理膚寶水B5","unit":"條","qty":6,"min":2}]}</script>
 
 <script>
 (function(){
-// Capture original source before rendering (used to republish with new state)
-var SRC = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 var LS_KEY = 'inv-state-v1';
 var embedded = JSON.parse(document.getElementById('state').textContent);
 var state = embedded;
@@ -188,12 +186,7 @@ $('shopBtn').onclick=shopSheet;
 $('sheetBg').addEventListener('click',function(e){if(e.target===this)closeSheet()});
 
 render();
-$('sync').textContent='變更會存在這支手機';
-if(window.claude && claude.use){
-  claude.use('artifact').then(function(a){
-    if(a){art=a;canPublish=true;$('sync').textContent='變更會自動同步到雲端';}
-  }).catch(function(){});
-}
+$('sync').textContent='變更只存在這個瀏覽器（不會同步到其他裝置）';
 })();
 </script>
 </body>
